@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Matatalab 題目生成器</title>
+    <style>
+      :root {
+        --bg: #f4fbf6;
+        --bg-accent: #dff5e5;
+        --panel: #ffffff;
+        --ink: #1f2d2a;
+        --muted: #58706a;
+        --line: #cfe2d7;
+        --green: #2ecc71;
+        --green-deep: #1f9a57;
+        --blue: #3498db;
+        --red: #e74c3c;
+        --orange: #e67e22;
+        --shadow: 0 24px 60px rgba(30, 72, 53, 0.12);
+        --radius: 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Avenir Next", "PingFang HK", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(46, 204, 113, 0.18), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(52, 152, 219, 0.14), transparent 26%),
+          linear-gradient(180deg, var(--bg) 0%, #eef7f1 100%);
+      }
+
+      .shell {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 24px auto;
+        display: grid;
+        grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .panel,
+      .stage {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(207, 226, 215, 0.92);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #ebfff3;
+        color: var(--green-deep);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+
+      h1 {
+        margin: 14px 0 8px;
+        font-size: clamp(30px, 5vw, 40px);
+        line-height: 1.05;
+      }
+
+      .lead {
+        margin: 0 0 22px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .grade-grid {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .grade-card {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #f9fdfb;
+        text-align: left;
+        cursor: pointer;
+        transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+      }
+
+      .grade-card:hover {
+        transform: translateY(-1px);
+        border-color: #8cdbac;
+      }
+
+      .grade-card.is-active {
+        border-color: var(--green);
+        background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(46, 204, 113, 0.04));
+        box-shadow: inset 0 0 0 1px rgba(46, 204, 113, 0.1);
+      }
+
+      .grade-card strong {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 3px;
+      }
+
+      .grade-card span {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 16px;
+        padding: 14px 16px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--green) 0%, #27ae60 100%);
+        color: #fff;
+      }
+
+      .secondary {
+        background: #eef7f1;
+        color: var(--green-deep);
+        border: 1px solid var(--line);
+      }
+
+      .meta {
+        padding: 16px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #f8fcf9 0%, #f1f8f4 100%);
+        border: 1px solid var(--line);
+      }
+
+      .meta p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .meta strong {
+        color: var(--ink);
+      }
+
+      .rules {
+        margin-top: 14px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .rule-chip {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .editor-panel {
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field span,
+      .obstacle-title span {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f9fdfb;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        padding: 10px 11px;
+      }
+
+      .obstacle-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 16px 0 10px;
+      }
+
+      .mini-button {
+        min-width: 40px;
+        padding: 9px 11px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #eef7f1;
+        color: var(--green-deep);
+        font-size: 14px;
+      }
+
+      .danger-button {
+        background: #fff4f2;
+        color: #c0392b;
+        border-color: #ffd3cd;
+      }
+
+      .obstacle-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .obstacle-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .validation {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #edf9f0;
+        color: var(--green-deep);
+        border: 1px solid #cbeed9;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .validation.is-warning {
+        background: #fff8e8;
+        color: #9a6700;
+        border-color: #f7dc9c;
+      }
+
+      .stage {
+        padding: 20px;
+      }
+
+      .stage-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .stage-top h2 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: #edf9f0;
+        color: var(--green-deep);
+        font-weight: 700;
+      }
+
+      .preview-wrap {
+        padding: 14px;
+        border-radius: 22px;
+        background:
+          linear-gradient(180deg, rgba(234, 246, 237, 0.92) 0%, rgba(244, 251, 246, 0.92) 100%);
+        border: 1px solid var(--line);
+      }
+
+      .preview-wrap svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        touch-action: none;
+      }
+
+      .preview-wrap [data-drag-kind] {
+        cursor: grab;
+      }
+
+      .preview-wrap.is-dragging,
+      .preview-wrap.is-dragging [data-drag-kind] {
+        cursor: grabbing;
+      }
+
+      .preview-wrap svg text {
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .preview-wrap svg text[data-drag-kind] {
+        pointer-events: auto;
+      }
+
+      .summary {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .summary-card {
+        padding: 14px;
+        border-radius: 16px;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+
+      .summary-card small {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .summary-card strong {
+        font-size: 18px;
+      }
+
+      @media (max-width: 960px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 580px) {
+        .actions,
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .panel,
+        .stage {
+          padding: 16px;
+        }
+
+        .preview-wrap {
+          padding: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel">
+        <div class="eyebrow">Matatalab SVG 題目生成器</div>
+        <h1>小一至小三自動出題</h1>
+        <p class="lead">
+          生成 4x4 棋盤題目，綠旗起點會按年級與整體難度隨機安排，並自動配對初始面向、紅色障礙物、藍旗中途點和紅旗終點。
+        </p>
+
+        <p class="section-title">選擇程度</p>
+        <div class="grade-grid" id="gradeGrid"></div>
+
+        <div class="actions">
+          <button class="primary" id="generateBtn">再出一題</button>
+          <button class="secondary" id="downloadBtn">下載 SVG</button>
+        </div>
+
+        <div class="meta">
+          <p id="gradeDescription"></p>
+          <div class="rules">
+            <div class="rule-chip">綠旗起點：按年級與難度隨機安排</div>
+            <div class="rule-chip">座標方向：右下角為 A1</div>
+            <div class="rule-chip">初始面向：按年級隨機調整</div>
+            <div class="rule-chip">紅色障礙物最多 8 個，全部設於格仔之間</div>
+          </div>
+        </div>
+
+        <div class="editor-panel">
+          <p class="section-title">手動修改</p>
+          <div class="field-grid">
+            <label class="field">
+              <span>起點</span>
+              <select id="editStart"></select>
+            </label>
+            <label class="field">
+              <span>起始朝向</span>
+              <select id="editStartDir"></select>
+            </label>
+            <label class="field">
+              <span>中途點</span>
+              <select id="editCheckpoint"></select>
+            </label>
+            <label class="field">
+              <span>終點</span>
+              <select id="editEnd"></select>
+            </label>
+          </div>
+
+          <div class="obstacle-title">
+            <span>障礙物位置</span>
+            <button class="mini-button" id="addObstacleBtn" type="button">新增</button>
+          </div>
+          <div class="obstacle-list" id="obstacleEditor"></div>
+          <p class="validation" id="validationMessage"></p>
+        </div>
+      </section>
+
+      <section class="stage">
+        <div class="stage-top">
+          <h2 id="stageTitle">目前題目</h2>
+          <div class="pill" id="puzzleBadge">載入中</div>
+        </div>
+        <div class="preview-wrap" id="preview"></div>
+        <div class="summary" id="summary"></div>
+      </section>
+    </main>
+
+    <script src="./generator.js"></script>
+  </body>
+</html>
