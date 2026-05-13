@@ -3,7 +3,7 @@ const CELL_SIZE = 70;
 const GRID_X = 80;
 const GRID_Y = 140;
 const MAX_OBSTACLES = 8;
-const X_AXIS_LABELS = ["D", "C", "B", "A"];
+const X_AXIS_LABELS = ["A", "B", "C", "D"];
 
 const DIRECTION_META = {
   E: { label: "正東方", arrow: "👉", shortLabel: "向東" },
@@ -719,7 +719,7 @@ function buildSvgMarkup(puzzle) {
   const columnLabelMarkup = X_AXIS_LABELS
     .map((label, index) => {
       const x = GRID_X + index * CELL_SIZE + CELL_SIZE / 2;
-      return `<text x="${x}" y="135" fill="#7F8C8D" font-size="16" font-weight="bold" text-anchor="middle">${label}</text>`;
+      return `<text x="${x}" y="435" fill="#7F8C8D" font-size="16" font-weight="bold" text-anchor="middle">${label}</text>`;
     })
     .join("\n  ");
   const rowLabelMarkup = Array.from({ length: GRID_SIZE }, (_, index) => {
@@ -742,12 +742,12 @@ function buildSvgMarkup(puzzle) {
   <text x="225" y="95" fill="#333333" font-size="18" font-weight="bold" text-anchor="middle">【任務：${config.title}】</text>
   <text x="225" y="118" fill="#7F8C8D" font-size="12" font-weight="bold" text-anchor="middle">${escapeXml(summaryLine)}</text>
 
-  ${columnLabelMarkup}
-
   ${rowLabelMarkup}
 
   ${cellRects.join("\n  ")}
   ${cellTexts.join("\n  ")}
+
+  ${columnLabelMarkup}
 
   <g aria-label="障礙物（設於格仔之間）">
     ${obstacleMarkup}
